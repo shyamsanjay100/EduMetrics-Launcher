@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduMetrics | Initializing Academic Analytics</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎓</text></svg>">
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+    body { height: 100vh; max-height: 100vh; background: radial-gradient(circle at 50% 0%, #ede9fe 0%, #f8f9fc 48%, #ffffff 100%); color: #0f172a; display: flex; flex-direction: column; justify-content: space-between; align-items: center; padding: 20px; text-align: center; overflow: hidden; }
+    .brand-header { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 20px; font-weight: 800; color: #111827; letter-spacing: -0.02em; }
+    .brand-icon { width: 34px; height: 34px; background: linear-gradient(135deg, #6344f5 0%, #8b5cf6 100%); color: #ffffff; border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; box-shadow: 0 6px 16px rgba(99, 68, 245, 0.25); }
+    .top-emblem { position: relative; width: 88px; height: 88px; display: flex; justify-content: center; align-items: center; }
+    .ring { position: absolute; border-radius: 50%; border: 1.5px solid rgba(99, 68, 245, 0.2); animation: ripple 3s infinite ease-out; }
+    .ring:nth-child(1) { width: 62px; height: 62px; }
+    .ring:nth-child(2) { width: 82px; height: 82px; animation-delay: 0.8s; }
+    .ring:nth-child(3) { width: 102px; height: 102px; animation-delay: 1.6s; }
+    .orbit-dot { position: absolute; width: 8px; height: 8px; background: #6344f5; border-radius: 50%; top: 8px; left: 16px; box-shadow: 0 0 10px rgba(99, 68, 245, 0.65); }
+    .emblem-core { width: 52px; height: 52px; background: #ffffff; border-radius: 14px; box-shadow: 0 10px 25px rgba(99, 68, 245, 0.16); border: 1px solid rgba(99, 68, 245, 0.22); display: flex; align-items: flex-end; justify-content: center; gap: 4px; padding: 12px 10px; z-index: 2; }
+    .mini-bar { width: 5px; background: linear-gradient(180deg, #7c5dfa 0%, #5636e8 100%); border-radius: 3px; animation: equalizer 1.2s ease-in-out infinite; }
+    .mini-bar:nth-child(1) { height: 11px; animation-delay: 0s; }
+    .mini-bar:nth-child(2) { height: 21px; animation-delay: 0.2s; }
+    .mini-bar:nth-child(3) { height: 15px; animation-delay: 0.4s; }
+    .mini-bar:nth-child(4) { height: 25px; animation-delay: 0.6s; }
+    @keyframes equalizer { 0%, 100% { transform: scaleY(0.65); } 50% { transform: scaleY(1.1); } }
+    @keyframes ripple { 0% { transform: scale(0.95); opacity: 0.85; } 100% { transform: scale(1.14); opacity: 0; } }
+    .center-wrapper { max-width: 820px; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .eyebrow { font-size: 11px; font-weight: 700; letter-spacing: 2.2px; text-transform: uppercase; color: #6344f5; margin-bottom: 10px; }
+    h1 { font-size: clamp(1.75rem, 3.6vw, 2.65rem); font-weight: 800; line-height: 1.18; letter-spacing: -0.025em; color: #111827; margin-bottom: 12px; }
+    h1 span { display: block; background: linear-gradient(90deg, #6344f5 0%, #8b5cf6 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    @media (min-width: 640px) { h1, h1 span { white-space: nowrap; } }
+    .subtitle { font-size: 14.5px; color: #64748b; max-width: 580px; margin-bottom: 22px; line-height: 1.5; }
+    .init-card { width: 100%; max-width: 480px; background: #ffffff; border: 1px solid rgba(99, 68, 245, 0.16); border-radius: 16px; padding: 20px 24px; box-shadow: 0 18px 40px -10px rgba(99, 68, 245, 0.12); text-align: left; margin-bottom: 16px; }
+    .init-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .init-label { font-size: 11px; font-weight: 700; letter-spacing: 1.4px; color: #64748b; text-transform: uppercase; }
+    .connect-badge { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; letter-spacing: 1px; color: #6344f5; text-transform: uppercase; }
+    .pulse-dot { width: 7px; height: 7px; background: #6344f5; border-radius: 50%; animation: blink 1.2s infinite; }
+    @keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+    .progress-track { width: 100%; height: 6px; background: #eef2ff; border-radius: 999px; overflow: hidden; margin-bottom: 14px; }
+    .progress-fill { height: 100%; width: 18%; background: linear-gradient(90deg, #6344f5, #8b5cf6); border-radius: 999px; transition: width 0.5s ease; }
+    .status-main { font-size: 14px; font-weight: 600; color: #1e293b; margin-bottom: 4px; }
+    .status-sub { font-size: 12px; color: #94a3b8; }
+    .feature-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: #475569; }
+    .feature-pill span { color: #6344f5; }
+    footer { font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+   <header class="brand-header" style="display:flex; align-items:center; justify-content:center; gap:14px; font-size:clamp(1.75rem, 3.6vw, 2.65rem); font-weight:800; color:#111827; letter-spacing:-0.025em; margin-top:24px; margin-bottom:-14px;">
+    <span class="brand-icon" style="width:52px; height:52px; background:linear-gradient(135deg, #6344f5 0%, #8b5cf6 100%); color:#ffffff; border-radius:14px; display:flex; align-items:center; justify-content:center; font-size:26px; font-weight:800; box-shadow:0 10px 24px rgba(99, 68, 245, 0.3);">E</span>
+    <span style="font-size:clamp(1.75rem, 3.6vw, 2.65rem); font-weight:800; line-height:1.1;">EduMetrics</span>
+  </header>
+
+
+  <div class="top-emblem">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="orbit-dot"></div>
+    <div class="emblem-core">
+      <div class="mini-bar"></div>
+      <div class="mini-bar"></div>
+      <div class="mini-bar"></div>
+      <div class="mini-bar"></div>
+    </div>
+  </div>
+
+  <main class="center-wrapper">
+    <div class="eyebrow">UNIFIED ACADEMIC INTELLIGENCE SYSTEM</div>
+    <h1>
+      Decode Student Performance.
+      <span>Drive Smarter Decisions.</span>
+    </h1>
+    <p class="subtitle">
+      Initializing multi-semester analytics, automated GPA computation, and institutional performance insights.
+    </p>
+    <div class="init-card">
+      <div class="init-header">
+        <span class="init-label">SYSTEM INITIALIZATION</span>
+        <span class="connect-badge" id="badgeText">
+          <span class="pulse-dot"></span> CONNECTING
+        </span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div class="status-main" id="statusMain">Waking up academic analytics engine...</div>
+      <div class="status-sub" id="statusSub">Initializing Python, Pandas &amp; NumPy runtime...</div>
+    </div>
+    <div class="feature-pill">
+      <span>✦</span> Semester &amp; Subject Analytics, Automated GPA &amp; CGPA &amp; Arrear Tracking Intelligence
+    </div>
+  </main>
+
+  <footer>© EduMetrics. Built for academic intelligence.</footer>
+
+  <script>
+    const STREAMLIT_APP_URL = "https://edumetrics-ecbxmbksyvqqcpmmrbnxth.streamlit.app/";
+    const progressBar = document.getElementById("progressBar");
+    const statusMain = document.getElementById("statusMain");
+    const statusSub = document.getElementById("statusSub");
+    const badgeText = document.getElementById("badgeText");
+
+    const steps = [
+      { pct: 28, main: "Waking up academic analytics engine...", sub: "Initializing Python, Pandas & NumPy runtime..." },
+      { pct: 52, main: "Loading GPA & credit point calculation engine...", sub: "Mapping university grade regulations (O to UA)..." },
+      { pct: 74, main: "Preparing multi-semester & arrear dashboards...", sub: "Loading student records and interactive charts..." },
+      { pct: 90, main: "Connecting to EduMetrics workspace...", sub: "Almost ready, finalizing secure session..." }
+    ];
+
+    let stepIndex = 0;
+    let isRedirecting = false;
+
+    function finishAndRedirect() {
+      if (isRedirecting) return;
+      isRedirecting = true;
+      progressBar.style.width = "100%";
+      badgeText.innerHTML = '<span class="pulse-dot" style="background:#10b981;"></span> READY';
+      badgeText.style.color = "#10b981";
+      statusMain.textContent = "Workspace ready! Launching EduMetrics...";
+      statusSub.textContent = "Redirecting to Academic Dashboard...";
+      setTimeout(() => { window.location.replace(STREAMLIT_APP_URL); }, 600);
+    }
+
+    const progressInterval = setInterval(() => {
+      if (stepIndex < steps.length) {
+        progressBar.style.width = steps[stepIndex].pct + "%";
+        statusMain.textContent = steps[stepIndex].main;
+        statusSub.textContent = steps[stepIndex].sub;
+        stepIndex++;
+      }
+    }, 2000);
+
+    const wakeFrame = document.createElement("iframe");
+    wakeFrame.src = STREAMLIT_APP_URL;
+    wakeFrame.style.cssText = "display:none;width:0;height:0;border:0;";
+    wakeFrame.setAttribute("aria-hidden", "true");
+    wakeFrame.onload = () => { clearInterval(progressInterval); setTimeout(finishAndRedirect, 1000); };
+    document.body.appendChild(wakeFrame);
+
+    setTimeout(() => { clearInterval(progressInterval); finishAndRedirect(); }, 14000);
+  </script>
+</body>
+</html>
